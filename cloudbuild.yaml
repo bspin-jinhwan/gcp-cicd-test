@@ -32,7 +32,7 @@ steps:
       - '--region'
       - 'asia-northeast3'
       - '--set-secrets'
-      - 'MY_SECRET=my-cicd-secret:latest'
+      - 'MY_SECRET=jinhwan-cicd-secret:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY
