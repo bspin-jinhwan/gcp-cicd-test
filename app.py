@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def hello():
-    return "<h1>망가진 코드입니다!</h1>"
+    return "<h1>Hello GCP CI/CD! - Version 4 (PR 머지 자동 배포!)</h1>"
 
 
 if __name__ == "__main__":
