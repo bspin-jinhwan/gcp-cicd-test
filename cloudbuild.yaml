@@ -1,0 +1,36 @@
+steps:
+  # 1단계 (CI - 테스트): pytest 실행 (실패 시 여기서 중단되어 배포 차단!)
+  - name: 'python:3.11-slim'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - 'pip install -r requirements.txt pytest && pytest'
+
+  # 2단계 (CI - 빌드): 테스트 통과 시 도커 이미지 빌드
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-northeast3-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/gcp-cicd-test-git-jinhwanjang:$COMMIT_SHA'
+      - '.'
+
+  # 3단계 (CI - 푸시): 이미지를 Artifact Registry에 업로드
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-northeast3-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/gcp-cicd-test-git-jinhwanjang:$COMMIT_SHA'
+
+  # 4단계 (CD - 배포): Cloud Run에 자동 배포
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'gcp-cicd-test-git-jinhwanjang'
+      - '--image'
+      - 'asia-northeast3-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/gcp-cicd-test-git-jinhwanjang:$COMMIT_SHA'
+      - '--region'
+      - 'asia-northeast3'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
