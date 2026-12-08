@@ -19,8 +19,8 @@ steps:
     args:
       - 'push'
       - 'asia-northeast3-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/gcp-cicd-test-git-jinhwanjang:$COMMIT_SHA'
-
-  # 4단계 (CD - 배포): Cloud Run에 자동 배포
+  
+  # 4단계 (CD - 배포): Cloud Run에 자동 배포 + Secret Manager 연결
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
@@ -31,6 +31,8 @@ steps:
       - 'asia-northeast3-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/gcp-cicd-test-git-jinhwanjang:$COMMIT_SHA'
       - '--region'
       - 'asia-northeast3'
+      - '--set-secrets'
+      - 'MY_SECRET=my-cicd-secret:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY
